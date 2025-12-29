@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: downbook-backend
+    env: python
+    region: ohio
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: ENVIRONMENT
+        value: production
+      - key: FIREBASE_PROJECT_ID
+        value: downbook
+      - key: FIREBASE_CLIENT_EMAIL
+        fromDatabase:
+          name: firebase
+          property: client_email
+      - key: FIREBASE_PRIVATE_KEY
+        fromDatabase:
+          name: firebase
+          property: private_key
+
+  - type: web
+    name: downbook-frontend
+    env: node
+    region: ohio
+    plan: free
+    buildCommand: cd frontend && npm run build
+    startCommand: cd frontend && npm start
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        value: https://downbook-backend.onrender.com
+      - key: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+        value: downbook
